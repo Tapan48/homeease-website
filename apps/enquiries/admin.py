@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
+from common.admin import BaseModelAdmin
+
 from .models import Enquiry
 
 # What the customer typed; kept read-only on existing enquiries so it can't be changed by mistake.
@@ -30,7 +32,7 @@ def csv_safe(value):
 
 
 @admin.register(Enquiry)
-class EnquiryAdmin(admin.ModelAdmin):
+class EnquiryAdmin(BaseModelAdmin):
     list_display = ["created_at", "name", "phone", "city", "product", "status"]
     list_display_links = ["created_at", "name"]
     list_editable = ["status"]
