@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 HOMEEASE: a product showcase and lead-generation website for home products. The goal is to turn visitors into enquiries (WhatsApp / Enquire Now form) and to be found on Google. It is **not** an e-commerce site: no cart, payments or customer accounts unless a later phase adds them.
 
-Phase 0 (skeleton) is done: a "Hello HOMEEASE" page, `/health/`, Docker, Tailwind, tests and CI. `main_plan.md` is the roadmap: stack, target layout, models, page structure, phases and verification. Read it before starting work. Before each phase, write a `plan/plan_<n>_<name>.md` sub-plan and link it from the index at the bottom of `main_plan.md`. Follow the phase order there.
+Phases 0 (skeleton) and 1 (content models + admin) are done. The public pages are still a placeholder "Hello HOMEEASE"; Phase 2 builds them. `main_plan.md` is the roadmap: stack, target layout, models, page structure, phases and verification. Read it before starting work. Before each phase, write a `plan/plan_<n>_<name>.md` sub-plan and link it from the index at the bottom of `main_plan.md`. Follow the phase order there.
 
 ## Commands (Docker Compose is the dev environment)
 
@@ -14,6 +14,8 @@ Phase 0 (skeleton) is done: a "Hello HOMEEASE" page, `/health/`, Docker, Tailwin
 cp .env.example .env                                     # first time only
 docker compose up                                        # web :8000, db (host port 5435), tailwind watcher, mailpit :8025
 docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py seed_demo   # 3 placeholder products; idempotent; refuses when DEBUG is off
+docker compose run --rm web python manage.py createsuperuser   # admin at /admin/
 docker compose run --rm web python manage.py makemigrations --check --dry-run   # drift check
 docker compose run --rm web pytest --cov                 # full suite; fails under 90% coverage
 docker compose run --rm web pytest apps/pages/tests/test_views.py::test_home_renders
@@ -26,6 +28,17 @@ docker build --target production -t homeease .           # production image (gun
 - Tailwind v4 standalone CLI, no Node. The source is `assets/tailwind/input.css`, which must stay **outside** `static/` or `collectstatic` breaks on its `@import`. The output `static/css/site.css` is git-ignored: the `tailwind` Compose service rebuilds it in dev, and the Dockerfile's `tailwind` stage builds it for production. The `@source` lines in `input.css` list which folders are scanned for class names; add new template locations there.
 - Pre-commit hooks (ruff, whitespace, YAML) are installed from `.venv` (`.venv/bin/pre-commit run --all-files`).
 - New dependencies go in `requirements.txt` (runtime) or `requirements-dev.txt`, pinned. Then rebuild with `docker compose build`.
+
+## Architecture
+
+- Apps live under `apps/` with short labels (`name = "apps.catalog"`, `label = "catalog"`). `common/` is a plain package (not an installed app) holding `TimeStampedModel`, `MaxFileSizeValidator` (`MAX_IMAGE_MB`/`MAX_PDF_MB`), the `/health/` view, and admin helpers (`thumbnail()`, `URL_FIELD_HTTPS`; every admin with URL fields sets `formfield_overrides = URL_FIELD_HTTPS`).
+  - `catalog`: `Product` with ordered inlines `ProductImage`, `ProductFeature` and `ProductSpec` (`related_name` `images`/`features`/`specs`). A product only shows on the site when `is_published`. `youtube_video_id()` parses and validates `video_url`, and `Product.youtube_id` feeds the embed. `seed_demo` lives here.
+  - `pages`: `SiteSettings` is a single row (always `pk=1`; use `SiteSettings.load()`, never `.objects.create`). The `site_settings` context processor exposes it to every template as `site`, so any view that renders a template hits the DB, and its tests need `django_db`. `GalleryItem` (published by default) and `Testimonial` (hidden by default; only real customer feedback).
+  - `enquiries`: `Enquiry`, newest first, status new/contacted/closed. In the admin, the customer's fields are read-only on existing rows, and the CSV export escapes formula-like cells (`csv_safe`).
+- **Every image field has a required alt-text field** (`ProductImage.alt_text`, `GalleryItem.alt_text`; `Product.clean()` requires `hero_image_alt` when `hero_image` is set). Keep this for any new image field.
+- Admin copy is for non-developers: plain verbose names and help text. `sort_order` (lower first) is edited from list views.
+- Media: `MEDIA_ROOT=media/` is served by `config/urls.py` only when `DEBUG` is on. Production moves media to S3 in Phase 5.
+- Tests: the root `conftest.py` has an autouse fixture that sends uploads to a tmp `MEDIA_ROOT`, plus `image_file()` (a tiny PNG) and `admin_client_logged_in`. Import `Testimonial` under another name in tests (e.g. `as Quote`), because pytest tries to collect any `Test*` name.
 
 ## Decisions to keep (ask before changing)
 

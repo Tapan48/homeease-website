@@ -10,6 +10,7 @@ The roadmap is in [main_plan.md](main_plan.md).
 cp .env.example .env              # first time only
 docker compose up                 # site: http://localhost:8000, dev inbox: http://localhost:8025
 docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py seed_demo       # placeholder products for local work
 docker compose run --rm web python manage.py createsuperuser   # admin: http://localhost:8000/admin/
 ```
 
