@@ -41,7 +41,7 @@ docker build --target production -t homeease .           # production image (gun
 
 ## Git workflow
 
-- Conventional Commits, as in `../ticket_booking_api`: `feat(catalog): add Product model and admin`, `fix(enquiries): …`, `test: …`, `docs: …`, `ci: …`, `deploy: …`. Imperative, lowercase, no trailing period.
+- Conventional Commits, as in `../ticket_booking_api`: `feat(catalog): add Product model and admin`, `fix(enquiries): …`, `test: …`, `docs: …`, `ci: …`, `deploy: …`. Imperative, lowercase, no trailing period. No `Co-Authored-By` or other AI attribution trailers.
 - One branch per phase (`phase-<n>-<name>`, e.g. `phase-1-content-models`), merged into `main` through a pull request once CI passes and the phase's "done when" is met. Mark the phase done in `main_plan.md` in the same merge. `main` must always work, because after Phase 5 every push to `main` deploys to production.
 - Small commits, one logical step each. Tests and `ruff check`/`ruff format --check` must pass before every commit (pre-commit enforces this once Phase 0 sets it up).
 - Never commit `.env`, `media/`, backups, or any AWS or SMTP credentials.
