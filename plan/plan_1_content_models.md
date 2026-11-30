@@ -52,3 +52,9 @@
 - CSV export works.
 - `seed_demo` is idempotent.
 - Tests pass with 90% or more coverage, and lint is clean.
+
+## Follow-up: Unfold admin theme (branch `admin-unfold`)
+- The admin is themed with Django Unfold 0.110.1: brand teal colours, sidebar groups (Website / Customers / Access), dark/light toggle, and themed Users/Groups pages.
+- Ordering is now **drag-and-drop** on product, gallery and testimonial lists, and on product photos, features and specs. This replaces typing numbers.
+- Enquiries: dropdown filters (status, product), a date range filter that includes the whole last day, an Apply button, and a sidebar badge counting New enquiries.
+- Left out from the reference screenshot: saved views, column picker, XLSX download (the CSV export covers Excel).
