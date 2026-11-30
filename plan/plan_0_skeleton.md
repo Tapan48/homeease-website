@@ -11,7 +11,7 @@
   - `apps/pages`: the home view and template (the real pages come in Phase 2)
   - `templates/base.html` loads the built Tailwind CSS
 - **Tailwind v4 standalone CLI** (no Node):
-  - source `static/src/input.css`, output `static/css/site.css` (git-ignored, always built)
+  - source `assets/tailwind/input.css`, output `static/css/site.css` (git-ignored, always built)
   - a `tailwind` service in Compose watches templates in dev
   - the production Docker image builds the CSS
 - **Docker Compose (dev):**
