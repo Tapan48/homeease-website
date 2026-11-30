@@ -1,15 +1,18 @@
 from django.contrib import admin
+from django.contrib.auth.admin import GroupAdmin as DjangoGroupAdmin
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.models import Group, User
 from django.shortcuts import redirect
 from django.urls import reverse
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
-from common.admin import URL_FIELD_HTTPS, thumbnail
+from common.admin import BaseModelAdmin, thumbnail
 
 from .models import GalleryItem, SiteSettings, Testimonial
 
 
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(admin.ModelAdmin):
-    formfield_overrides = URL_FIELD_HTTPS
+class SiteSettingsAdmin(BaseModelAdmin):
     fieldsets = [
         (None, {"fields": ["business_name", "tagline"]}),
         ("Contact", {"fields": ["phone", "whatsapp_number", "email", "address", "maps_url"]}),
@@ -29,12 +32,14 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
 
 @admin.register(GalleryItem)
-class GalleryItemAdmin(admin.ModelAdmin):
-    list_display = ["preview", "__str__", "category", "is_published", "sort_order"]
+class GalleryItemAdmin(BaseModelAdmin):
+    list_display = ["preview", "__str__", "category", "is_published"]
     list_display_links = ["preview", "__str__"]
-    list_editable = ["is_published", "sort_order"]
+    list_editable = ["is_published"]
     list_filter = ["category", "is_published"]
     search_fields = ["title", "alt_text", "caption"]
+    ordering_field = "sort_order"  # drag rows in the list to reorder
+    hide_ordering_field = True
     fields = [
         "preview",
         "image",
@@ -53,8 +58,27 @@ class GalleryItemAdmin(admin.ModelAdmin):
 
 
 @admin.register(Testimonial)
-class TestimonialAdmin(admin.ModelAdmin):
-    list_display = ["name", "location", "product", "is_published", "sort_order"]
-    list_editable = ["is_published", "sort_order"]
+class TestimonialAdmin(BaseModelAdmin):
+    list_display = ["name", "location", "product", "is_published"]
+    list_editable = ["is_published"]
     list_filter = ["is_published", "product"]
     search_fields = ["name", "location", "quote"]
+    ordering_field = "sort_order"
+    hide_ordering_field = True
+
+
+# Re-register Django's user and group admins with Unfold's styling.
+admin.site.unregister(User)
+admin.site.unregister(Group)
+
+
+@admin.register(User)
+class UserAdmin(DjangoUserAdmin, BaseModelAdmin):
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
+
+
+@admin.register(Group)
+class GroupAdmin(DjangoGroupAdmin, BaseModelAdmin):
+    pass

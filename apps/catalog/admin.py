@@ -1,13 +1,21 @@
 from django.contrib import admin
+from unfold.admin import TabularInline
 
-from common.admin import URL_FIELD_HTTPS, thumbnail
+from common.admin import BaseModelAdmin, thumbnail
 
 from .models import Product, ProductFeature, ProductImage, ProductSpec
 
 
-class ProductImageInline(admin.TabularInline):
-    model = ProductImage
+class SortableInline(TabularInline):
+    """Rows are reordered by dragging; the sort_order number stays hidden."""
+
+    ordering_field = "sort_order"
+    hide_ordering_field = True
     extra = 1
+
+
+class ProductImageInline(SortableInline):
+    model = ProductImage
     fields = ["preview", "image", "alt_text", "caption", "sort_order"]
     readonly_fields = ["preview"]
 
@@ -16,26 +24,27 @@ class ProductImageInline(admin.TabularInline):
         return thumbnail(obj.image)
 
 
-class ProductFeatureInline(admin.TabularInline):
+class ProductFeatureInline(SortableInline):
     model = ProductFeature
-    extra = 1
+    fields = ["title", "text", "sort_order"]
 
 
-class ProductSpecInline(admin.TabularInline):
+class ProductSpecInline(SortableInline):
     model = ProductSpec
-    extra = 1
+    fields = ["label", "value", "sort_order"]
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
-    list_display = ["preview", "name", "is_published", "is_featured", "sort_order", "updated_at"]
+class ProductAdmin(BaseModelAdmin):
+    list_display = ["preview", "name", "is_published", "is_featured", "updated_at"]
     list_display_links = ["preview", "name"]
-    list_editable = ["is_published", "is_featured", "sort_order"]
+    list_editable = ["is_published", "is_featured"]
     list_filter = ["is_published", "is_featured"]
     search_fields = ["name", "tagline", "summary"]
     prepopulated_fields = {"slug": ["name"]}
+    ordering_field = "sort_order"  # drag rows in the list to reorder
+    hide_ordering_field = True
     inlines = [ProductImageInline, ProductFeatureInline, ProductSpecInline]
-    formfield_overrides = URL_FIELD_HTTPS
     fieldsets = [
         (None, {"fields": ["name", "slug", "tagline", "summary"]}),
         ("Product story", {"fields": ["problem", "solution", "how_it_works"]}),

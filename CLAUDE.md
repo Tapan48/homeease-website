@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 HOMEEASE: a product showcase and lead-generation website for home products. The goal is to turn visitors into enquiries (WhatsApp / Enquire Now form) and to be found on Google. It is **not** an e-commerce site: no cart, payments or customer accounts unless a later phase adds them.
 
-Phases 0 (skeleton) and 1 (content models + admin) are done. The public pages are still a placeholder "Hello HOMEEASE"; Phase 2 builds them. `main_plan.md` is the roadmap: stack, target layout, models, page structure, phases and verification. Read it before starting work. Before each phase, write a `plan/plan_<n>_<name>.md` sub-plan and link it from the index at the bottom of `main_plan.md`. Follow the phase order there.
+Phases 0 (skeleton) and 1 (content models + admin, themed with Django Unfold) are done. The public pages are still a placeholder "Hello HOMEEASE"; Phase 2 builds them. `main_plan.md` is the roadmap: stack, target layout, models, page structure, phases and verification. Read it before starting work. Before each phase, write a `plan/plan_<n>_<name>.md` sub-plan and link it from the index at the bottom of `main_plan.md`. Follow the phase order there.
 
 ## Commands (Docker Compose is the dev environment)
 
@@ -31,12 +31,19 @@ docker build --target production -t homeease .           # production image (gun
 
 ## Architecture
 
-- Apps live under `apps/` with short labels (`name = "apps.catalog"`, `label = "catalog"`). `common/` is a plain package (not an installed app) holding `TimeStampedModel`, `MaxFileSizeValidator` (`MAX_IMAGE_MB`/`MAX_PDF_MB`), the `/health/` view, and admin helpers (`thumbnail()`, `URL_FIELD_HTTPS`; every admin with URL fields sets `formfield_overrides = URL_FIELD_HTTPS`).
+- Apps live under `apps/` with short labels (`name = "apps.catalog"`, `label = "catalog"`). `common/` is a plain package (not an installed app) holding `TimeStampedModel`, `MaxFileSizeValidator` (`MAX_IMAGE_MB`/`MAX_PDF_MB`), the `/health/` view, and admin helpers (`BaseModelAdmin`, `thumbnail()`).
   - `catalog`: `Product` with ordered inlines `ProductImage`, `ProductFeature` and `ProductSpec` (`related_name` `images`/`features`/`specs`). A product only shows on the site when `is_published`. `youtube_video_id()` parses and validates `video_url`, and `Product.youtube_id` feeds the embed. `seed_demo` lives here.
   - `pages`: `SiteSettings` is a single row (always `pk=1`; use `SiteSettings.load()`, never `.objects.create`). The `site_settings` context processor exposes it to every template as `site`, so any view that renders a template hits the DB, and its tests need `django_db`. `GalleryItem` (published by default) and `Testimonial` (hidden by default; only real customer feedback).
-  - `enquiries`: `Enquiry`, newest first, status new/contacted/closed. In the admin, the customer's fields are read-only on existing rows, and the CSV export escapes formula-like cells (`csv_safe`).
+  - `enquiries`: `Enquiry`, newest first, status new/contacted/closed. In the admin, the customer's fields are read-only on existing rows, and the CSV export escapes formula-like cells (`csv_safe`). `DayRangeFilter` wraps Unfold's `RangeDateFilter` so the "to" date includes that whole day (`__date` lookups); `new_enquiry_badge` feeds the sidebar count of New enquiries.
 - **Every image field has a required alt-text field** (`ProductImage.alt_text`, `GalleryItem.alt_text`; `Product.clean()` requires `hero_image_alt` when `hero_image` is set). Keep this for any new image field.
-- Admin copy is for non-developers: plain verbose names and help text. `sort_order` (lower first) is edited from list views.
+- **Admin uses Django Unfold** (`UNFOLD` in `config/settings/base.py`; `unfold` apps must stay before `django.contrib.admin`).
+  - Every ModelAdmin subclasses `common.admin.BaseModelAdmin` (an Unfold `ModelAdmin` with `warn_unsaved_form` and URL fields assuming `https`), and every inline subclasses `unfold.admin.TabularInline`/`StackedInline`. Plain `django.contrib.admin` classes render unstyled.
+  - Unfold merges a class's `formfield_overrides` into its own widget overrides at init, so overriding one key (e.g. `URLField`) keeps the styled widgets.
+  - The sidebar is hand-written in `UNFOLD["SIDEBAR"]["navigation"]` (`show_all_applications` is off), so **add every new admin model there**.
+  - Ordering is drag-and-drop: `ordering_field = "sort_order"` + `hide_ordering_field = True` on lists and inlines (`catalog.admin.SortableInline`). Unfold adds the field to `list_display`/`list_editable` itself, so don't list it.
+  - `User`/`Group` are re-registered in `apps/pages/admin.py` with Unfold's forms.
+- Admin copy is for non-developers: plain verbose names and help text.
+- After `docker compose build`, run `docker compose up -d web` to recreate the container. `restart` keeps the old image.
 - Media: `MEDIA_ROOT=media/` is served by `config/urls.py` only when `DEBUG` is on. Production moves media to S3 in Phase 5.
 - Tests: the root `conftest.py` has an autouse fixture that sends uploads to a tmp `MEDIA_ROOT`, plus `image_file()` (a tiny PNG) and `admin_client_logged_in`. Import `Testimonial` under another name in tests (e.g. `as Quote`), because pytest tries to collect any `Test*` name.
 

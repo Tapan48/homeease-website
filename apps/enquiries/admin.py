@@ -1,8 +1,18 @@
 import csv
 
 from django.contrib import admin
+from django.core.exceptions import ValidationError
+from django.core.validators import EMPTY_VALUES
 from django.http import HttpResponse
 from django.utils import timezone
+from unfold.contrib.filters.admin import (
+    ChoicesDropdownFilter,
+    RangeDateFilter,
+    RelatedDropdownFilter,
+)
+from unfold.utils import parse_date_str
+
+from common.admin import BaseModelAdmin
 
 from .models import Enquiry
 
@@ -23,6 +33,30 @@ CSV_COLUMNS = [
 ]
 
 
+def new_enquiry_badge(request):
+    """Sidebar badge: how many enquiries nobody has replied to yet (hidden when zero)."""
+    count = Enquiry.objects.filter(status=Enquiry.Status.NEW).count()
+    return str(count) if count else None
+
+
+class DayRangeFilter(RangeDateFilter):
+    """Date range on a datetime field where the 'to' day is included in full.
+
+    Unfold's RangeDateFilter compares against midnight, so "1 Dec to 1 Dec" would match nothing.
+    """
+
+    def queryset(self, request, queryset):
+        filters = {}
+        for suffix, lookup in (("_from", "gte"), ("_to", "lte")):
+            value = self.used_parameters.get(f"{self.parameter_name}{suffix}")
+            if value not in EMPTY_VALUES and isinstance(value, str):
+                filters[f"{self.parameter_name}__date__{lookup}"] = parse_date_str(value)
+        try:
+            return queryset.filter(**filters)
+        except (ValueError, ValidationError):
+            return None
+
+
 def csv_safe(value):
     """Stop spreadsheet apps from running customer text as a formula."""
     text = str(value)
@@ -30,13 +64,17 @@ def csv_safe(value):
 
 
 @admin.register(Enquiry)
-class EnquiryAdmin(admin.ModelAdmin):
+class EnquiryAdmin(BaseModelAdmin):
     list_display = ["created_at", "name", "phone", "city", "product", "status"]
     list_display_links = ["created_at", "name"]
     list_editable = ["status"]
-    list_filter = ["status", "product", "created_at"]
+    list_filter = [
+        ("status", ChoicesDropdownFilter),
+        ("product", RelatedDropdownFilter),
+        ("created_at", DayRangeFilter),
+    ]
+    list_filter_submit = True
     search_fields = ["name", "phone", "email", "city", "message"]
-    date_hierarchy = "created_at"
     actions = ["export_csv"]
     fieldsets = [
         ("From the customer", {"fields": SUBMITTED_FIELDS}),

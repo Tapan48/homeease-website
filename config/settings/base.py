@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import environ
+from django.urls import reverse_lazy
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -17,6 +18,9 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
 INSTALLED_APPS = [
+    # Unfold must come before django.contrib.admin so its templates win.
+    "unfold",
+    "unfold.contrib.filters",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -86,3 +90,90 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Admin theme (django-unfold). Add every new admin model to SIDEBAR["navigation"].
+UNFOLD = {
+    "SITE_TITLE": "HOMEEASE admin",
+    "SITE_HEADER": "HOMEEASE admin",
+    "SITE_SUBHEADER": "Smart Products. Easier Living.",
+    "SITE_SYMBOL": "home",  # Material Symbols icon name
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "COLORS": {
+        # Teal, matching the brand colour #0f766e (Tailwind teal).
+        "primary": {
+            "50": "oklch(98.4% .014 180.72)",
+            "100": "oklch(95.3% .051 180.801)",
+            "200": "oklch(91% .096 180.426)",
+            "300": "oklch(85.5% .138 181.071)",
+            "400": "oklch(77.7% .152 181.912)",
+            "500": "oklch(70.4% .14 182.503)",
+            "600": "oklch(60% .118 184.704)",
+            "700": "oklch(51.1% .096 186.391)",
+            "800": "oklch(43.7% .078 188.216)",
+            "900": "oklch(38.6% .063 188.416)",
+            "950": "oklch(27.7% .046 192.524)",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Website",
+                "items": [
+                    {
+                        "title": "Products",
+                        "icon": "inventory_2",
+                        "link": reverse_lazy("admin:catalog_product_changelist"),
+                    },
+                    {
+                        "title": "Gallery photos",
+                        "icon": "photo_library",
+                        "link": reverse_lazy("admin:pages_galleryitem_changelist"),
+                    },
+                    {
+                        "title": "Testimonials",
+                        "icon": "format_quote",
+                        "link": reverse_lazy("admin:pages_testimonial_changelist"),
+                    },
+                    {
+                        "title": "Site settings",
+                        "icon": "settings",
+                        "link": reverse_lazy("admin:pages_sitesettings_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Customers",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Enquiries",
+                        "icon": "mail",
+                        "link": reverse_lazy("admin:enquiries_enquiry_changelist"),
+                        "badge": "apps.enquiries.admin.new_enquiry_badge",
+                    },
+                ],
+            },
+            {
+                "title": "Access",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "person",
+                        "link": reverse_lazy("admin:auth_user_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
+}

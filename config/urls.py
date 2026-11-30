@@ -5,9 +5,7 @@ from django.urls import include, path
 
 from common.views import health_check
 
-admin.site.site_header = "HOMEEASE admin"
-admin.site.site_title = "HOMEEASE admin"
-admin.site.index_title = "Manage the website"
+admin.site.index_title = "Manage the website"  # titles and branding: UNFOLD in settings
 
 urlpatterns = [
     path("admin/", admin.site.urls),

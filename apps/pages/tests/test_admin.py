@@ -36,3 +36,34 @@ def test_gallery_and_testimonial_admin_pages_load(admin_client_logged_in, image_
         reverse("admin:pages_testimonial_change", args=[quote.pk]),
     ]:
         assert admin_client_logged_in.get(url).status_code == 200, url
+
+
+def test_user_and_group_admin_use_unfold_forms(admin_client_logged_in, django_user_model):
+    from unfold.forms import UserChangeForm
+
+    user = django_user_model.objects.get(username="admin")
+    for url in [
+        reverse("admin:auth_user_changelist"),
+        reverse("admin:auth_user_add"),
+        reverse("admin:auth_group_changelist"),
+        reverse("admin:auth_group_add"),
+    ]:
+        assert admin_client_logged_in.get(url).status_code == 200, url
+
+    response = admin_client_logged_in.get(reverse("admin:auth_user_change", args=[user.pk]))
+    assert isinstance(response.context["adminform"].form, UserChangeForm)
+
+
+def test_sidebar_links_to_every_section(admin_client_logged_in):
+    response = admin_client_logged_in.get(reverse("admin:index"))
+
+    for name in [
+        "catalog_product",
+        "pages_galleryitem",
+        "pages_testimonial",
+        "pages_sitesettings",
+        "enquiries_enquiry",
+        "auth_user",
+        "auth_group",
+    ]:
+        assert reverse(f"admin:{name}_changelist").encode() in response.content, name

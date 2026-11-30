@@ -1,8 +1,10 @@
 import csv
 import io
+from datetime import date, datetime, time
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.catalog.models import Product
 from apps.enquiries.admin import csv_safe
@@ -82,3 +84,64 @@ def test_export_csv(admin_client_logged_in, enquiry):
 )
 def test_csv_safe(value, expected):
     assert csv_safe(value) == expected
+
+
+def test_new_enquiry_badge_counts_only_new(rf):
+    from apps.enquiries.admin import new_enquiry_badge
+
+    assert new_enquiry_badge(rf.get("/")) is None
+    Enquiry.objects.create(name="A", phone="1")
+    Enquiry.objects.create(name="B", phone="2")
+    Enquiry.objects.create(name="C", phone="3", status=Enquiry.Status.CONTACTED)
+
+    assert new_enquiry_badge(rf.get("/")) == "2"
+
+
+def test_badge_shows_in_sidebar(admin_client_logged_in):
+    Enquiry.objects.create(name="A", phone="1")
+
+    response = admin_client_logged_in.get(reverse("admin:index"))
+
+    assert response.status_code == 200
+    assert b"Enquiries" in response.content
+
+
+def _received_on(enquiry, day):
+    Enquiry.objects.filter(pk=enquiry.pk).update(
+        created_at=timezone.make_aware(datetime.combine(day, time(15, 30)))
+    )
+
+
+def test_date_range_filter_includes_the_whole_last_day(admin_client_logged_in):
+    on_day = Enquiry.objects.create(name="Late afternoon", phone="1")
+    before = Enquiry.objects.create(name="Day before", phone="2")
+    _received_on(on_day, date(2026, 12, 1))
+    _received_on(before, date(2026, 11, 30))
+    url = reverse("admin:enquiries_enquiry_changelist")
+
+    response = admin_client_logged_in.get(
+        url, {"created_at_from": "2026-12-01", "created_at_to": "2026-12-01"}
+    )
+
+    shown = list(response.context["cl"].result_list)
+    assert shown == [on_day]
+
+
+def test_date_range_filter_ignores_bad_dates(admin_client_logged_in):
+    Enquiry.objects.create(name="A", phone="1")
+    url = reverse("admin:enquiries_enquiry_changelist")
+
+    response = admin_client_logged_in.get(url, {"created_at_from": "not-a-date"})
+
+    assert response.status_code == 200
+
+
+def test_status_and_product_dropdown_filters(admin_client_logged_in, enquiry):
+    Enquiry.objects.create(name="Done", phone="9", status=Enquiry.Status.CLOSED)
+    url = reverse("admin:enquiries_enquiry_changelist")
+
+    by_status = admin_client_logged_in.get(url, {"status__exact": "new"})
+    by_product = admin_client_logged_in.get(url, {"product__id__exact": enquiry.product_id})
+
+    assert list(by_status.context["cl"].result_list) == [enquiry]
+    assert list(by_product.context["cl"].result_list) == [enquiry]
