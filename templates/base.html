@@ -1,0 +1,13 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HOMEEASE · Smart Products. Easier Living.{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}HOMEEASE designs and builds practical home products in India.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="min-h-screen bg-white text-ink antialiased">
+  {% block content %}{% endblock %}
+</body>
+</html>

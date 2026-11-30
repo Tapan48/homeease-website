@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Scan Django templates for class names (paths are relative to this file). */
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+  --color-brand-50: #eef8f6;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0b5f59;
+  --color-ink: #13272b;
+}
