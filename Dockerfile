@@ -34,7 +34,7 @@ COPY --chown=app:app static ./static
 COPY --chown=app:app manage.py ./
 
 FROM base AS development
-COPY requirements-dev.txt pyproject.toml ./
+COPY requirements-dev.txt pyproject.toml conftest.py ./
 RUN pip install -r requirements-dev.txt
 USER app
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
