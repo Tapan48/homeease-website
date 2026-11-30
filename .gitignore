@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Environment and secrets
+.env*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+backups/
+secrets/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+
+# Generated CSS (built by the Tailwind CLI)
+static/css/site.css
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Tooling / IDE
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Scratch
+hi.txt
