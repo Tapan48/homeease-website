@@ -187,4 +187,4 @@ The final look depends on real photos and copy from Part A. Placeholder content 
 
 ## Phase sub-plan index
 
-_None yet. Add `plan/plan_<n>_<name>.md` links here as each phase starts._
+- [Phase 0: Skeleton](plan/plan_0_skeleton.md) (in progress)
