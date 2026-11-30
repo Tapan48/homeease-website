@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.pages",
     "apps.catalog",
+    "apps.enquiries",
 ]
 
 MIDDLEWARE = [
