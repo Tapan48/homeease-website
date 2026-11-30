@@ -187,4 +187,4 @@ The final look depends on real photos and copy from Part A. Placeholder content 
 
 ## Phase sub-plan index
 
-- [Phase 0: Skeleton](plan/plan_0_skeleton.md) (in progress)
+- [Phase 0: Skeleton](plan/plan_0_skeleton.md) (done)
