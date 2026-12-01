@@ -2,7 +2,7 @@ import pytest
 from django.core.exceptions import ValidationError
 
 from apps.catalog.models import Product
-from apps.pages.models import GalleryItem, SiteSettings
+from apps.pages.models import GalleryItem, PageSection, SiteSettings
 from apps.pages.models import Testimonial as Quote  # "Test*" names get collected by pytest
 
 pytestmark = pytest.mark.django_db
@@ -60,3 +60,28 @@ def test_testimonial_defaults_hidden_and_str():
     assert str(with_place) == "Asha (Pune)"
     assert str(no_place) == "Ravi"
     assert list(product.testimonials.all()) == [with_place]
+
+
+class TestPageSection:
+    def test_str_and_order(self):
+        second = PageSection.objects.create(page="about", heading="Testing", sort_order=2)
+        first = PageSection.objects.create(page="about", heading="Our story", sort_order=1)
+
+        assert str(first) == "About us: Our story"
+        assert list(PageSection.objects.all()) == [first, second]
+
+    def test_photo_needs_a_description(self, image_file):
+        section = PageSection(page="technology", heading="Controls", image=image_file())
+
+        with pytest.raises(ValidationError) as exc:
+            section.full_clean()
+
+        assert "image_alt" in exc.value.message_dict
+
+    def test_webp_rendition_is_generated(self, image_file):
+        section = PageSection.objects.create(
+            page="about", heading="Workshop", image=image_file(), image_alt="Workshop bench"
+        )
+
+        assert section.image_web.url.endswith(".webp")
+        assert section.image_web.width <= section.image.width
