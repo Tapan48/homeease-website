@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.catalog.models import Product
-from apps.pages.models import SiteSettings
+from apps.pages.models import PageSection, SiteSettings
 
 PLACEHOLDER = "[Placeholder]"
 
@@ -24,6 +24,17 @@ PRODUCTS = [
         "tagline": "Water management for homes",
     },
 ]
+
+# Placeholder headings per page. Real wording comes from the owner via the admin.
+SECTIONS = {
+    PageSection.Page.HOME_WHY: [
+        "Designed and built by us",
+        "Tested before release",
+        "Talk to the maker",
+    ],
+    PageSection.Page.ABOUT: ["Our story", "How we design and test"],
+    PageSection.Page.TECHNOLOGY: ["Design and development", "Control systems", "Innovation"],
+}
 
 FEATURES = ["Feature one", "Feature two", "Feature three"]
 SPEC_LABELS = ["Power supply", "Dimensions", "Warranty"]
@@ -50,7 +61,23 @@ class Command(BaseCommand):
                 "Pass --allow-production if you really mean it."
             )
 
-        SiteSettings.load()
+        site = SiteSettings.load()
+        if not site.hero_text:
+            site.hero_text = f"{PLACEHOLDER} One or two sentences introducing the company."
+        if not site.story_teaser:
+            site.story_teaser = f"{PLACEHOLDER} A short paragraph about how the products began."
+        site.save()
+
+        for page, headings in SECTIONS.items():
+            if PageSection.objects.filter(page=page).exists():
+                continue
+            for i, heading in enumerate(headings):
+                PageSection.objects.create(
+                    page=page,
+                    heading=heading,
+                    text=f"{PLACEHOLDER} Write a few sentences about this.",
+                    sort_order=i,
+                )
         created = 0
         for order, data in enumerate(PRODUCTS, start=1):
             product, is_new = Product.objects.get_or_create(

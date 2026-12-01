@@ -3,7 +3,9 @@ from urllib.parse import parse_qs, urlparse
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.urls import reverse
 
+from common.images import CARD_WIDTH, LARGE_WIDTH, webp
 from common.models import TimeStampedModel
 from common.validators import MAX_IMAGE_MB, MAX_PDF_MB, MaxFileSizeValidator
 
@@ -92,11 +94,22 @@ class Product(TimeStampedModel):
         help_text="1–2 sentences shown under the title in Google results.",
     )
 
+    hero_card = webp("hero_image", CARD_WIDTH)
+    hero_large = webp("hero_image", LARGE_WIDTH)
+
     class Meta:
         ordering = ["sort_order", "name"]
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:detail", args=[self.slug])
+
+    @property
+    def display_title(self):
+        """Browser/Google title: the admin's SEO title, or the product name."""
+        return self.seo_title or self.name
 
     def clean(self):
         if self.hero_image and not self.hero_image_alt.strip():
@@ -117,6 +130,9 @@ class ProductImage(models.Model):
     )
     caption = models.CharField(max_length=200, blank=True)
     sort_order = models.PositiveIntegerField("Order", default=0)
+
+    card = webp("image", CARD_WIDTH)
+    large = webp("image", LARGE_WIDTH)
 
     class Meta:
         ordering = ["sort_order", "id"]

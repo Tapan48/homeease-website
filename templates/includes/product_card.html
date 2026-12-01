@@ -1,0 +1,16 @@
+{% load site_tags %}
+<article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-brand-300">
+  <a href="{{ product.get_absolute_url }}" class="flex flex-1 flex-col">
+    {% if product.hero_image %}
+    <img src="{{ product.hero_card.url }}" alt="{{ product.hero_image_alt }}" width="{{ product.hero_card.width }}" height="{{ product.hero_card.height }}" loading="lazy" class="aspect-[4/3] w-full bg-slate-100 object-cover">
+    {% else %}
+    <div class="flex aspect-[4/3] w-full items-center justify-center bg-brand-50 text-center text-lg font-bold text-brand-800" aria-hidden="true">{{ product.name }}</div>
+    {% endif %}
+    <div class="flex flex-1 flex-col gap-2 p-5">
+      <h3 class="text-lg font-bold text-ink">{{ product.name }}</h3>
+      {% if product.tagline %}<p class="text-sm font-medium text-brand-700">{{ product.tagline }}</p>{% endif %}
+      {% if product.summary %}<p class="text-sm text-slate-600">{{ product.summary|truncatewords:28 }}</p>{% endif %}
+      <span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-brand-700 group-hover:text-brand-900">View product {% include "icons/arrow.html" %}</span>
+    </div>
+  </a>
+</article>

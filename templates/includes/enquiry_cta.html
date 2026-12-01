@@ -1,0 +1,15 @@
+{% load site_tags %}
+{% comment %}Phase 3 replaces this block with the enquiry form.{% endcomment %}
+<section id="enquire" class="scroll-mt-24 rounded-2xl bg-brand-800 px-6 py-8 text-white sm:px-10 sm:py-10">
+  <h2 class="text-2xl font-bold text-balance">{% if product %}Ask us about {{ product.name }}{% else %}Talk to us{% endif %}</h2>
+  <p class="mt-2 max-w-prose text-brand-100">Tell us what you need, and we'll answer your questions about price, demos and availability.</p>
+  {% whatsapp_href product.name as wa_link %}
+  <div class="mt-6 flex flex-wrap gap-3">
+    {% if wa_link %}<a href="{{ wa_link }}" rel="noopener" class="btn btn-whatsapp">{% include "icons/chat.html" %}Message on WhatsApp</a>{% endif %}
+    {% if site.phone %}<a href="{{ site.phone|tel_href }}" class="btn bg-white text-brand-900 hover:bg-brand-50">{% include "icons/phone.html" %}Call {{ site.phone }}</a>{% endif %}
+    {% if site.email %}<a href="mailto:{{ site.email }}{% if product %}?subject={{ product.name|urlencode }}{% endif %}" class="btn border border-white/40 text-white hover:bg-white/10">{% include "icons/mail.html" %}Email us</a>{% endif %}
+  </div>
+  {% if not wa_link and not site.phone and not site.email %}
+  <p class="mt-6 text-brand-100">Our contact details will be added here soon.</p>
+  {% endif %}
+</section>

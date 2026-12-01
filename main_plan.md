@@ -189,3 +189,4 @@ The final look depends on real photos and copy from Part A. Placeholder content 
 
 - [Phase 0: Skeleton](plan/plan_0_skeleton.md) (done)
 - [Phase 1: Content models and admin](plan/plan_1_content_models.md) (done)
+- [Phase 2: Public pages](plan/plan_2_public_pages.md) (done)

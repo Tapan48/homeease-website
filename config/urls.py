@@ -10,6 +10,7 @@ admin.site.index_title = "Manage the website"  # titles and branding: UNFOLD in 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health"),
+    path("products/", include("apps.catalog.urls")),
     path("", include("apps.pages.urls")),
 ]
 

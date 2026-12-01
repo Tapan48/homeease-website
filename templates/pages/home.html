@@ -1,9 +1,92 @@
 {% extends "base.html" %}
+{% load site_tags %}
 
 {% block content %}
-<main class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-4 px-4 py-16">
-  <p class="text-sm font-semibold uppercase tracking-widest text-brand-600">Coming soon</p>
-  <h1 class="text-4xl font-bold sm:text-5xl">Hello HOMEEASE</h1>
-  <p class="text-lg text-slate-600">Smart Products. Easier Living.</p>
-</main>
+<section class="bg-gradient-to-b from-brand-50 to-white">
+  <div class="page-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:py-20">
+    <div class="space-y-5">
+      <p class="eyebrow">{{ site.business_name }}</p>
+      <h1 class="text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{{ site.tagline }}</h1>
+      {% if site.hero_text %}<p class="max-w-prose text-lg text-slate-600">{{ site.hero_text }}</p>{% endif %}
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href="{% url 'catalog:list' %}" class="btn btn-primary">Explore our products {% include "icons/arrow.html" %}</a>
+        <a href="{% url 'pages:contact' %}" class="btn btn-secondary">Contact us</a>
+      </div>
+    </div>
+    {% with lead=featured.0 %}
+    {% if lead and lead.hero_image %}
+    <a href="{{ lead.get_absolute_url }}" class="block overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <img src="{{ lead.hero_large.url }}" alt="{{ lead.hero_image_alt }}" width="{{ lead.hero_large.width }}" height="{{ lead.hero_large.height }}" fetchpriority="high" class="aspect-[4/3] w-full object-cover">
+    </a>
+    {% elif featured %}
+    <ul class="grid gap-3" aria-label="Our products">
+      {% for product in featured %}
+      <li><a href="{{ product.get_absolute_url }}" class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 hover:border-brand-300">
+        <span><span class="block font-bold text-ink">{{ product.name }}</span>{% if product.tagline %}<span class="block text-sm text-slate-600">{{ product.tagline }}</span>{% endif %}</span>
+        <span class="text-brand-700">{% include "icons/arrow.html" %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+  </div>
+</section>
+
+{% if featured %}
+<section class="page-container py-14">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <h2 class="section-title">Our products</h2>
+    <a href="{% url 'catalog:list' %}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">All products {% include "icons/arrow.html" %}</a>
+  </div>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for product in featured %}{% include "includes/product_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if why_points %}
+<section class="bg-slate-50">
+  <div class="page-container py-14">
+    <h2 class="section-title mb-8">Why {{ site.business_name }}</h2>
+    <div class="grid gap-6 sm:grid-cols-2 {% if why_points|length == 4 %}lg:grid-cols-4{% else %}lg:grid-cols-3{% endif %}">
+      {% for point in why_points %}
+      <div class="rounded-2xl border border-slate-200 bg-white p-6">
+        <h3 class="text-lg font-bold text-ink">{{ point.heading }}</h3>
+        {% if point.text %}<div class="richtext mt-2 text-sm">{{ point.text|linebreaks }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if site.story_teaser %}
+<section class="page-container py-14">
+  <div class="max-w-3xl space-y-4">
+    <p class="eyebrow">Our story</p>
+    <div class="richtext text-lg">{{ site.story_teaser|linebreaks }}</div>
+    <a href="{% url 'pages:about' %}" class="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900">Read more about us {% include "icons/arrow.html" %}</a>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="bg-slate-50">
+  <div class="page-container py-14">
+    <h2 class="section-title mb-8">What customers say</h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      {% for quote in testimonials %}
+      <figure class="rounded-2xl border border-slate-200 bg-white p-6">
+        <blockquote class="text-slate-700">“{{ quote.quote }}”</blockquote>
+        <figcaption class="mt-4 text-sm font-semibold text-ink">{{ quote.name }}{% if quote.location %}<span class="font-normal text-slate-500"> · {{ quote.location }}</span>{% endif %}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<div class="page-container py-14">
+  {% include "includes/enquiry_cta.html" with product=None %}
+</div>
 {% endblock %}

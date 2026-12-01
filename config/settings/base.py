@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "imagekit",
     "apps.pages",
     "apps.catalog",
     "apps.enquiries",
@@ -132,6 +133,11 @@ UNFOLD = {
                         "title": "Gallery photos",
                         "icon": "photo_library",
                         "link": reverse_lazy("admin:pages_galleryitem_changelist"),
+                    },
+                    {
+                        "title": "Page sections",
+                        "icon": "article",
+                        "link": reverse_lazy("admin:pages_pagesection_changelist"),
                     },
                     {
                         "title": "Testimonials",

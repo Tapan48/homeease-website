@@ -8,13 +8,14 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 
 from common.admin import BaseModelAdmin, thumbnail
 
-from .models import GalleryItem, SiteSettings, Testimonial
+from .models import GalleryItem, PageSection, SiteSettings, Testimonial
 
 
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(BaseModelAdmin):
     fieldsets = [
         (None, {"fields": ["business_name", "tagline"]}),
+        ("Home page", {"fields": ["hero_text", "story_teaser"]}),
         ("Contact", {"fields": ["phone", "whatsapp_number", "email", "address", "maps_url"]}),
         ("Social media", {"fields": ["facebook_url", "instagram_url", "youtube_url"]}),
     ]
@@ -65,6 +66,21 @@ class TestimonialAdmin(BaseModelAdmin):
     search_fields = ["name", "location", "quote"]
     ordering_field = "sort_order"
     hide_ordering_field = True
+
+
+@admin.register(PageSection)
+class PageSectionAdmin(BaseModelAdmin):
+    list_display = ["heading", "page", "preview", "is_published"]
+    list_editable = ["is_published"]
+    list_filter = ["page", "is_published"]
+    search_fields = ["heading", "text"]
+    ordering_field = "sort_order"  # drag rows in the list to reorder
+    hide_ordering_field = True
+    fields = ["page", "heading", "text", "image", "image_alt", "is_published", "sort_order"]
+
+    @admin.display(description="Photo")
+    def preview(self, obj):
+        return thumbnail(obj.image)
 
 
 # Re-register Django's user and group admins with Unfold's styling.

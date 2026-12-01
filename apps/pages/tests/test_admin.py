@@ -1,7 +1,7 @@
 import pytest
 from django.urls import reverse
 
-from apps.pages.models import GalleryItem, SiteSettings
+from apps.pages.models import GalleryItem, PageSection, SiteSettings
 from apps.pages.models import Testimonial as Quote  # "Test*" names get collected by pytest
 
 pytestmark = pytest.mark.django_db
@@ -61,9 +61,23 @@ def test_sidebar_links_to_every_section(admin_client_logged_in):
         "catalog_product",
         "pages_galleryitem",
         "pages_testimonial",
+        "pages_pagesection",
         "pages_sitesettings",
         "enquiries_enquiry",
         "auth_user",
         "auth_group",
     ]:
         assert reverse(f"admin:{name}_changelist").encode() in response.content, name
+
+
+def test_page_section_admin_pages_load(admin_client_logged_in, image_file):
+    section = PageSection.objects.create(
+        page="about", heading="Our story", image=image_file(), image_alt="Workshop"
+    )
+
+    for url in [
+        reverse("admin:pages_pagesection_changelist"),
+        reverse("admin:pages_pagesection_add"),
+        reverse("admin:pages_pagesection_change", args=[section.pk]),
+    ]:
+        assert admin_client_logged_in.get(url).status_code == 200, url

@@ -1,6 +1,8 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 
+from common.images import CARD_WIDTH, LARGE_WIDTH, webp
 from common.validators import MAX_IMAGE_MB, MaxFileSizeValidator
 
 
@@ -9,6 +11,17 @@ class SiteSettings(models.Model):
 
     business_name = models.CharField(max_length=100, default="HOMEEASE")
     tagline = models.CharField(max_length=150, default="Smart Products. Easier Living.")
+    hero_text = models.TextField(
+        "Home page intro",
+        blank=True,
+        help_text="One or two sentences under the tagline at the top of the home page.",
+    )
+    story_teaser = models.TextField(
+        "Home page story",
+        blank=True,
+        help_text="A short paragraph about how the products were designed and tested. "
+        "Links to the About page.",
+    )
     phone = models.CharField("Phone number", max_length=20, blank=True)
     whatsapp_number = models.CharField(
         "WhatsApp number",
@@ -70,6 +83,9 @@ class GalleryItem(models.Model):
     is_published = models.BooleanField("Published", default=True)
     sort_order = models.PositiveIntegerField("Order", default=0)
 
+    card = webp("image", CARD_WIDTH)
+    large = webp("image", LARGE_WIDTH)
+
     class Meta:
         ordering = ["sort_order", "-id"]
         verbose_name = "gallery photo"
@@ -99,3 +115,43 @@ class Testimonial(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.location})" if self.location else self.name
+
+
+class PageSection(models.Model):
+    """A heading + text (+ optional photo) block on the Home, About or Technology page."""
+
+    class Page(models.TextChoices):
+        HOME_WHY = "why", "Home page: Why HOMEEASE"
+        ABOUT = "about", "About us"
+        TECHNOLOGY = "technology", "Technology"
+
+    page = models.CharField(max_length=20, choices=Page)
+    heading = models.CharField(max_length=120)
+    text = models.TextField(blank=True, help_text="Leave an empty line between paragraphs.")
+    image = models.ImageField(
+        "Photo",
+        upload_to="sections/",
+        blank=True,
+        validators=[MaxFileSizeValidator(MAX_IMAGE_MB)],
+    )
+    image_alt = models.CharField(
+        "Photo description",
+        max_length=150,
+        blank=True,
+        help_text="Describe the photo for Google and screen readers.",
+    )
+    is_published = models.BooleanField("Published", default=True)
+    sort_order = models.PositiveIntegerField("Order", default=0)
+
+    image_web = webp("image", LARGE_WIDTH)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "page section"
+
+    def __str__(self):
+        return f"{self.get_page_display()}: {self.heading}"
+
+    def clean(self):
+        if self.image and not self.image_alt.strip():
+            raise ValidationError({"image_alt": "Please describe the photo."})
