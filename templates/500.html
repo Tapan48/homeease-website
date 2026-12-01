@@ -1,0 +1,18 @@
+{% load static %}<!doctype html>
+{% comment %}Standalone on purpose: rendered without a request or database, so no base.html, no `site`.{% endcomment %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something went wrong · HOMEEASE</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="bg-white text-ink antialiased">
+  <main class="page-container flex min-h-screen flex-col items-start justify-center gap-4 py-20">
+    <p class="eyebrow">Error 500</p>
+    <h1 class="text-3xl font-bold sm:text-4xl">Something went wrong on our side</h1>
+    <p class="max-w-prose text-slate-600">Please try again in a few minutes.</p>
+    <a href="/" class="btn btn-primary">Go to the home page</a>
+  </main>
+</body>
+</html>

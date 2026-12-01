@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}{{ product.display_title }} · {{ site.business_name }}{% endblock %}
+{% block meta_description %}{% firstof product.seo_description product.summary|truncatechars:160 product.tagline %}{% endblock %}
+
+{% block content %}
+{% whatsapp_href product.name as wa_link %}
+
+{# 1. Hero #}
+<section class="bg-gradient-to-b from-brand-50 to-white">
+  <div class="page-container py-8 sm:py-12">
+    <nav aria-label="Breadcrumb" class="mb-6 text-sm text-slate-500">
+      <a href="{% url 'catalog:list' %}" class="hover:text-brand-800">Products</a> <span aria-hidden="true">/</span> <span aria-current="page" class="text-slate-700">{{ product.name }}</span>
+    </nav>
+    <div class="grid items-center gap-10 lg:grid-cols-2">
+      <div class="space-y-4 {% if product.hero_image %}lg:order-2{% endif %}">
+        <h1 class="text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{{ product.name }}</h1>
+        {% if product.tagline %}<p class="text-lg font-semibold text-brand-700">{{ product.tagline }}</p>{% endif %}
+        {% if product.summary %}<p class="max-w-prose text-lg text-slate-600">{{ product.summary }}</p>{% endif %}
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#enquire" class="btn btn-primary">Enquire now</a>
+          {% if wa_link %}<a href="{{ wa_link }}" rel="noopener" class="btn btn-whatsapp">{% include "icons/chat.html" %}WhatsApp</a>{% endif %}
+        </div>
+      </div>
+      {% if product.hero_image %}
+      <img src="{{ product.hero_large.url }}" srcset="{{ product.hero_card.url }} {{ product.hero_card.width }}w, {{ product.hero_large.url }} {{ product.hero_large.width }}w" sizes="(min-width: 1024px) 560px, 100vw" alt="{{ product.hero_image_alt }}" width="{{ product.hero_large.width }}" height="{{ product.hero_large.height }}" fetchpriority="high" class="w-full rounded-3xl border border-slate-200 bg-white object-cover">
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="page-container space-y-16 py-12 sm:py-16">
+  {# 2–4. Problem → Solution → How it works #}
+  {% if product.problem or product.solution or product.how_it_works %}
+  <div class="grid gap-10 lg:grid-cols-3">
+    {% if product.problem %}<section><p class="eyebrow">The problem</p><div class="richtext mt-3">{{ product.problem|linebreaks }}</div></section>{% endif %}
+    {% if product.solution %}<section><p class="eyebrow">Our solution</p><div class="richtext mt-3">{{ product.solution|linebreaks }}</div></section>{% endif %}
+    {% if product.how_it_works %}<section><p class="eyebrow">How it works</p><div class="richtext mt-3">{{ product.how_it_works|linebreaks }}</div></section>{% endif %}
+  </div>
+  {% endif %}
+
+  {# 5. Features #}
+  {% with features=product.features.all %}
+  {% if features %}
+  <section aria-labelledby="features-heading">
+    <h2 id="features-heading" class="section-title mb-6">Features</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for feature in features %}
+      <li class="rounded-2xl border border-slate-200 p-5">
+        <h3 class="font-bold text-ink">{{ feature.title }}</h3>
+        {% if feature.text %}<p class="mt-1 text-sm text-slate-600">{{ feature.text }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% endwith %}
+
+  {# 6. Specifications #}
+  {% with specs=product.specs.all %}
+  {% if specs %}
+  <section aria-labelledby="specs-heading">
+    <h2 id="specs-heading" class="section-title mb-6">Specifications</h2>
+    <div class="overflow-hidden rounded-2xl border border-slate-200">
+      <table class="w-full text-left text-sm">
+        <tbody class="divide-y divide-slate-200">
+          {% for spec in specs %}
+          <tr class="even:bg-slate-50">
+            <th scope="row" class="w-2/5 px-4 py-3 font-semibold text-ink">{{ spec.label }}</th>
+            <td class="px-4 py-3 text-slate-700">{{ spec.value }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  {% endwith %}
+
+  {# 7. Photos #}
+  {% with photos=product.images.all %}
+  {% if photos %}
+  <section aria-labelledby="photos-heading">
+    <h2 id="photos-heading" class="section-title mb-6">Photos</h2>
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {% for photo in photos %}
+      <figure>
+        <a href="{{ photo.large.url }}" class="block overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+          <img src="{{ photo.card.url }}" alt="{{ photo.alt_text }}" width="{{ photo.card.width }}" height="{{ photo.card.height }}" loading="lazy" class="aspect-square w-full object-cover">
+        </a>
+        {% if photo.caption %}<figcaption class="mt-2 text-sm text-slate-600">{{ photo.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% endwith %}
+
+  {# 8. Video #}
+  {% if product.youtube_id %}
+  <section aria-labelledby="video-heading">
+    <h2 id="video-heading" class="section-title mb-6">See it in action</h2>
+    <div class="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+      <iframe src="https://www.youtube-nocookie.com/embed/{{ product.youtube_id }}" title="{{ product.name }} video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen class="h-full w-full"></iframe>
+    </div>
+  </section>
+  {% endif %}
+
+  {# 9. Brochure #}
+  {% if product.brochure %}
+  <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+    <div>
+      <h2 class="text-lg font-bold">Brochure</h2>
+      <p class="text-sm text-slate-600">Full details of {{ product.name }} as a PDF.</p>
+    </div>
+    <a href="{{ product.brochure.url }}" class="btn btn-secondary" download>{% include "icons/download.html" %}Download PDF</a>
+  </section>
+  {% endif %}
+
+  {# 10. Enquire #}
+  {% include "includes/enquiry_cta.html" with product=product %}
+
+  {% if others %}
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading" class="section-title mb-6">More products</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for product in others %}{% include "includes/product_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

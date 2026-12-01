@@ -2,7 +2,7 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from apps.catalog.models import Product
-from apps.pages.models import SiteSettings
+from apps.pages.models import PageSection, SiteSettings
 
 pytestmark = pytest.mark.django_db
 
@@ -54,3 +54,22 @@ def test_seed_runs_with_allow_production(settings):
     call_command("seed_demo", allow_production=True)
 
     assert Product.objects.count() == 3
+
+
+def test_seed_adds_placeholder_sections_and_home_text_once(settings):
+    settings.DEBUG = True
+    call_command("seed_demo")
+
+    assert PageSection.objects.filter(page="why").count() == 3
+    assert PageSection.objects.filter(page="about").count() == 2
+    assert PageSection.objects.filter(page="technology").count() == 3
+    site = SiteSettings.load()
+    assert site.hero_text.startswith("[Placeholder]")
+
+    site.hero_text = "Edited in admin"
+    site.save()
+    PageSection.objects.filter(page="about").first().delete()
+    call_command("seed_demo")
+
+    assert SiteSettings.load().hero_text == "Edited in admin"
+    assert PageSection.objects.filter(page="about").count() == 1  # not re-seeded

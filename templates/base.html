@@ -1,13 +1,79 @@
-{% load static %}<!doctype html>
+{% load static site_tags %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}HOMEEASE · Smart Products. Easier Living.{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}HOMEEASE designs and builds practical home products in India.{% endblock %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ site.business_name }} · {{ site.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.business_name }} designs and builds practical home products in India.{% endblock %}">
+  <meta name="theme-color" content="#0b5f59">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
-<body class="min-h-screen bg-white text-ink antialiased">
-  {% block content %}{% endblock %}
+<body class="flex min-h-screen flex-col bg-white text-ink antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Skip to content</a>
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="page-container flex items-center justify-between gap-4 py-3">
+      <a href="{% url 'pages:home' %}" class="text-xl font-extrabold tracking-tight text-brand-800">{{ site.business_name }}</a>
+
+      <nav aria-label="Main" class="hidden lg:block">{% main_nav %}</nav>
+
+      <div class="flex items-center gap-2">
+        <a href="{% url 'pages:contact' %}#enquire" class="btn btn-primary hidden py-2.5 sm:inline-flex">Enquire now</a>
+        <details class="relative lg:hidden">
+          <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden" aria-label="Open menu">
+            {% include "icons/menu.html" %}
+          </summary>
+          <nav aria-label="Main" class="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+            {% main_nav mobile=True %}
+            <a href="{% url 'pages:contact' %}#enquire" class="btn btn-primary mt-2 w-full">Enquire now</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-slate-50">
+    <div class="page-container grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="space-y-2">
+        <p class="text-lg font-extrabold text-brand-800">{{ site.business_name }}</p>
+        <p class="text-sm text-slate-600">{{ site.tagline }}</p>
+      </div>
+      <nav aria-label="Footer">
+        <p class="eyebrow mb-3">Explore</p>
+        <ul class="grid grid-cols-2 gap-2 text-sm">
+          <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'catalog:list' %}">Products</a></li>
+          <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'pages:technology' %}">Technology</a></li>
+          <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'pages:gallery' %}">Gallery</a></li>
+          <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'pages:about' %}">About us</a></li>
+          <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'pages:contact' %}">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="space-y-2 text-sm text-slate-700">
+        <p class="eyebrow mb-3">Contact</p>
+        {% if site.phone %}<p><a class="hover:text-brand-800" href="{{ site.phone|tel_href }}">{{ site.phone }}</a></p>{% endif %}
+        {% if site.email %}<p><a class="break-all hover:text-brand-800" href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+        {% if site.address %}<p class="whitespace-pre-line text-slate-600">{{ site.address }}</p>{% endif %}
+        {% if site.facebook_url or site.instagram_url or site.youtube_url %}
+        <p class="flex flex-wrap gap-4 pt-2">
+          {% if site.facebook_url %}<a class="font-medium hover:text-brand-800" href="{{ site.facebook_url }}" rel="noopener">Facebook</a>{% endif %}
+          {% if site.instagram_url %}<a class="font-medium hover:text-brand-800" href="{{ site.instagram_url }}" rel="noopener">Instagram</a>{% endif %}
+          {% if site.youtube_url %}<a class="font-medium hover:text-brand-800" href="{{ site.youtube_url }}" rel="noopener">YouTube</a>{% endif %}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    <p class="page-container border-t border-slate-200 py-4 text-xs text-slate-500">© {% now "Y" %} {{ site.business_name }}</p>
+  </footer>
+
+  {% whatsapp_href whatsapp_product as wa_link %}
+  {% if wa_link %}
+  <a href="{{ wa_link }}" rel="noopener" class="btn btn-whatsapp fixed z-40 rounded-full shadow-lg" style="right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));">
+    {% include "icons/chat.html" %}<span>WhatsApp</span>
+  </a>
+  {% endif %}
 </body>
 </html>

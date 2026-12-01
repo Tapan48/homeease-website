@@ -1,0 +1,13 @@
+{% if mobile %}
+<ul class="flex flex-col gap-1">
+  {% for item in items %}
+  <li><a href="{{ item.url }}" class="block rounded-lg px-3 py-2.5 text-base font-medium {% if item.active %}bg-brand-50 text-brand-800{% else %}text-slate-700 hover:bg-slate-50{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<ul class="flex items-center gap-1">
+  {% for item in items %}
+  <li><a href="{{ item.url }}" class="rounded-lg px-3 py-2 text-sm font-medium {% if item.active %}text-brand-800 bg-brand-50{% else %}text-slate-600 hover:text-ink{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}

@@ -8,3 +8,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 # collectstatic never runs in tests; don't make whitenoise scan a missing STATIC_ROOT.
 WHITENOISE_AUTOREFRESH = True
+
+# Each test gets a fresh MEDIA_ROOT (conftest.py), so imagekit must not remember
+# "this WebP file already exists" from an earlier test.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}

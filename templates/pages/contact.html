@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}Contact · {{ site.business_name }}{% endblock %}
+{% block meta_description %}Contact {{ site.business_name }} by phone, WhatsApp or email.{% endblock %}
+
+{% block content %}
+{% include "includes/page_header.html" with title="Contact us" intro="Questions about a product, price or a demo? We're happy to help." %}
+
+<div class="page-container grid gap-8 py-12 lg:grid-cols-[1fr_1.4fr]">
+  <section aria-labelledby="details-heading" class="space-y-5">
+    <h2 id="details-heading" class="text-xl font-bold">Our details</h2>
+    <ul class="space-y-4 text-slate-700">
+      {% if site.phone %}<li class="flex gap-3">{% include "icons/phone.html" with cls="size-5 shrink-0 text-brand-700 mt-0.5" %}<a class="hover:text-brand-800" href="{{ site.phone|tel_href }}">{{ site.phone }}</a></li>{% endif %}
+      {% whatsapp_href as wa_link %}
+      {% if wa_link %}<li class="flex gap-3">{% include "icons/chat.html" with cls="size-5 shrink-0 text-brand-700 mt-0.5" %}<a class="hover:text-brand-800" href="{{ wa_link }}" rel="noopener">WhatsApp us</a></li>{% endif %}
+      {% if site.email %}<li class="flex gap-3">{% include "icons/mail.html" with cls="size-5 shrink-0 text-brand-700 mt-0.5" %}<a class="break-all hover:text-brand-800" href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+      {% if site.address %}<li class="flex gap-3">{% include "icons/pin.html" with cls="size-5 shrink-0 text-brand-700 mt-0.5" %}<span class="whitespace-pre-line">{{ site.address }}</span></li>{% endif %}
+    </ul>
+    {% if site.maps_url %}<a href="{{ site.maps_url }}" rel="noopener" class="btn btn-secondary">{% include "icons/pin.html" %}Open in Google Maps</a>{% endif %}
+    {% if not site.phone and not site.email and not site.address and not wa_link %}<p class="text-slate-600">Our contact details will be added here soon.</p>{% endif %}
+  </section>
+
+  {% include "includes/enquiry_cta.html" with product=None %}
+</div>
+{% endblock %}
