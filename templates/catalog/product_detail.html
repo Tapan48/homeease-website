@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load site_tags %}
+{% load site_tags enquiry_tags %}
 
 {% block title %}{{ product.display_title }} · {{ site.business_name }}{% endblock %}
 {% block meta_description %}{% firstof product.seo_description product.summary|truncatechars:160 product.tagline %}{% endblock %}
@@ -119,7 +119,7 @@
   {% endif %}
 
   {# 10. Enquire #}
-  {% include "includes/enquiry_cta.html" with product=product %}
+  {% enquiry_form product %}
 
   {% if others %}
   <section aria-labelledby="more-heading">

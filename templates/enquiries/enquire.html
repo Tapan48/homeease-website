@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Send an enquiry · {{ site.business_name }}{% endblock %}
+{% block meta_description %}Ask {{ site.business_name }} about our products, prices and demos.{% endblock %}
+
+{% block content %}
+{% include "includes/page_header.html" with title="Send an enquiry" intro="Questions about a product, price or a demo? Leave your details and we'll get back to you." %}
+<div class="page-container max-w-3xl py-10 sm:py-12">
+  {% include "includes/enquiry_form.html" with form=form product=None limited=limited %}
+</div>
+{% endblock %}

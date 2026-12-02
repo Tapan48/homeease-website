@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load site_tags %}
+{% load site_tags enquiry_tags %}
 
 {% block title %}Contact · {{ site.business_name }}{% endblock %}
 {% block meta_description %}Contact {{ site.business_name }} by phone, WhatsApp or email.{% endblock %}
@@ -21,6 +21,6 @@
     {% if not site.phone and not site.email and not site.address and not wa_link %}<p class="text-slate-600">Our contact details will be added here soon.</p>{% endif %}
   </section>
 
-  {% include "includes/enquiry_cta.html" with product=None %}
+  {% enquiry_form %}
 </div>
 {% endblock %}

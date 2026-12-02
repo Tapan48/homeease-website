@@ -18,14 +18,14 @@
       <nav aria-label="Main" class="hidden lg:block">{% main_nav %}</nav>
 
       <div class="flex items-center gap-2">
-        <a href="{% url 'pages:contact' %}#enquire" class="btn btn-primary hidden py-2.5 sm:inline-flex">Enquire now</a>
+        <a href="{% url 'enquiries:enquire' %}" class="btn btn-primary hidden py-2.5 sm:inline-flex">Enquire now</a>
         <details class="relative lg:hidden">
           <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden" aria-label="Open menu">
             {% include "icons/menu.html" %}
           </summary>
           <nav aria-label="Main" class="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
             {% main_nav mobile=True %}
-            <a href="{% url 'pages:contact' %}#enquire" class="btn btn-primary mt-2 w-full">Enquire now</a>
+            <a href="{% url 'enquiries:enquire' %}" class="btn btn-primary mt-2 w-full">Enquire now</a>
           </nav>
         </details>
       </div>
