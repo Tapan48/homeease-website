@@ -36,6 +36,12 @@ class SiteSettings(models.Model):
         help_text="Digits only, starting with the country code (91 for India), e.g. 919812345678.",
     )
     email = models.EmailField("Email address", blank=True)
+    enquiry_email = models.EmailField(
+        "Send new enquiries to",
+        blank=True,
+        help_text="Where we email each new enquiry. Not shown on the website. "
+        "Leave blank to use the email address above.",
+    )
     address = models.TextField(blank=True)
     maps_url = models.URLField("Google Maps link", blank=True)
     facebook_url = models.URLField("Facebook page", blank=True)

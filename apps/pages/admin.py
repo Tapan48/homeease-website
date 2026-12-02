@@ -18,6 +18,7 @@ class SiteSettingsAdmin(BaseModelAdmin):
         ("Home page", {"fields": ["hero_text", "story_teaser"]}),
         ("Contact", {"fields": ["phone", "whatsapp_number", "email", "address", "maps_url"]}),
         ("Social media", {"fields": ["facebook_url", "instagram_url", "youtube_url"]}),
+        ("Enquiries", {"fields": ["enquiry_email"]}),
     ]
 
     def changelist_view(self, request, extra_context=None):

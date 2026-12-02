@@ -30,3 +30,11 @@ def admin_client_logged_in(client, django_user_model):
     user = django_user_model.objects.create_superuser("admin", "admin@example.com", "pass12345")
     client.force_login(user)
     return client
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    """Each test starts with a fresh enquiry rate-limit counter."""
+    from django.core.cache import caches
+
+    caches["ratelimit"].clear()

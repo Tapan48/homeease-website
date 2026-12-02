@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}Thank you · {{ site.business_name }}{% endblock %}
+
+{% block content %}
+<div class="page-container flex max-w-2xl flex-col items-start gap-4 py-16 sm:py-24">
+  <p class="eyebrow">Enquiry received</p>
+  <h1 class="text-3xl font-bold text-balance sm:text-4xl">Thank you{% if name %}, {{ name }}{% endif %}!</h1>
+  <p class="text-lg text-slate-600">We've received your enquiry{% if whatsapp_product %} about {{ whatsapp_product }}{% endif %} and will contact you soon on the phone number you gave us.</p>
+  {% whatsapp_href whatsapp_product as wa_link %}
+  <div class="flex flex-wrap gap-3 pt-2">
+    {% if wa_link %}<a href="{{ wa_link }}" rel="noopener" class="btn btn-whatsapp">{% include "icons/chat.html" %}Chat on WhatsApp now</a>{% endif %}
+    <a href="{% url 'catalog:list' %}" class="btn btn-secondary">Back to products</a>
+  </div>
+</div>
+{% endblock %}
