@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "imagekit",
+    "django_ratelimit",
     "apps.pages",
     "apps.catalog",
     "apps.enquiries",
@@ -70,6 +71,16 @@ DATABASES["default"]["CONN_MAX_AGE"] = 60
 # EMAIL_URL, e.g. smtp://user:pass@host:587 or consolemail:// (sets EMAIL_BACKEND, EMAIL_HOST, ...).
 globals().update(env.email_url("EMAIL_URL", default="consolemail://"))
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="HOMEEASE <info@homeease.local>")
+
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Enquiry form rate limit (django-ratelimit), per client IP.
+ENQUIRY_RATE = env("ENQUIRY_RATE", default="5/h")
+# Behind Caddy in production set this to HTTP_X_FORWARDED_FOR (Phase 5).
+RATELIMIT_IP_META_KEY = env("RATELIMIT_IP_META_KEY", default="REMOTE_ADDR")
+# We deliberately run without Redis/memcached, so the counter lives in each gunicorn worker's
+# local memory (the real limit is ENQUIRY_RATE x workers). Fine for a small site.
+SILENCED_SYSTEM_CHECKS = ["django_ratelimit.E003", "django_ratelimit.W001"]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
