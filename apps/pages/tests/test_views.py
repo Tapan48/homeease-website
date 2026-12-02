@@ -168,3 +168,14 @@ def test_500_page_renders_without_request_or_database():
     html = get_template("500.html").render({})
 
     assert "Something went wrong" in html
+
+
+def test_footer_hides_contact_heading_until_details_exist(client):
+    empty = client.get(reverse("pages:home")).content.decode()
+    site = SiteSettings.load()
+    site.phone = "+91 98123 45678"
+    site.save()
+    filled = client.get(reverse("pages:home")).content.decode()
+
+    assert 'eyebrow mb-3">Contact' not in empty
+    assert 'eyebrow mb-3">Contact' in filled

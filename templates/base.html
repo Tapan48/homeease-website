@@ -52,6 +52,7 @@
           <li><a class="text-slate-700 hover:text-brand-800" href="{% url 'pages:contact' %}">Contact</a></li>
         </ul>
       </nav>
+      {% if site.phone or site.email or site.address or site.facebook_url or site.instagram_url or site.youtube_url %}
       <div class="space-y-2 text-sm text-slate-700">
         <p class="eyebrow mb-3">Contact</p>
         {% if site.phone %}<p><a class="hover:text-brand-800" href="{{ site.phone|tel_href }}">{{ site.phone }}</a></p>{% endif %}
@@ -65,6 +66,7 @@
         </p>
         {% endif %}
       </div>
+      {% endif %}
     </div>
     <p class="page-container border-t border-slate-200 pt-4 pb-24 text-xs text-slate-500 sm:pb-4">© {% now "Y" %} {{ site.business_name }}</p>
   </footer>
