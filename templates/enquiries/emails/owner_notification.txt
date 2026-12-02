@@ -1,0 +1,16 @@
+{% autoescape off %}New enquiry on the {{ site.business_name }} website.
+
+Name:     {{ enquiry.name }}
+Phone:    {{ enquiry.phone }}
+Email:    {{ enquiry.email|default:"-" }}
+City:     {{ enquiry.city|default:"-" }}
+Product:  {{ product }}
+Received: {{ enquiry.created_at|date:"j M Y, g:i A" }} (IST)
+Page:     {{ enquiry.source_page|default:"-" }}
+
+Message:
+{{ enquiry.message|default:"(no message)" }}
+
+Open it in the admin: {{ admin_url }}
+{% if enquiry.email %}Reply to this email to answer {{ enquiry.name }} directly.
+{% endif %}{% endautoescape %}
