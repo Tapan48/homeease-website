@@ -19,6 +19,7 @@ class SiteSettingsAdmin(BaseModelAdmin):
         ("Contact", {"fields": ["phone", "whatsapp_number", "email", "address", "maps_url"]}),
         ("Social media", {"fields": ["facebook_url", "instagram_url", "youtube_url"]}),
         ("Enquiries", {"fields": ["enquiry_email"]}),
+        ("Sharing and Google", {"fields": ["share_image", "share_image_alt"]}),
     ]
 
     def changelist_view(self, request, extra_context=None):
