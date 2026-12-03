@@ -5,7 +5,7 @@ from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
 
-from common.images import CARD_WIDTH, LARGE_WIDTH, webp
+from common.images import CARD_WIDTH, LARGE_WIDTH, og_image, webp
 from common.models import TimeStampedModel
 from common.validators import MAX_IMAGE_MB, MAX_PDF_MB, MaxFileSizeValidator
 
@@ -96,6 +96,7 @@ class Product(TimeStampedModel):
 
     hero_card = webp("hero_image", CARD_WIDTH)
     hero_large = webp("hero_image", LARGE_WIDTH)
+    hero_og = og_image("hero_image")  # link previews (WhatsApp, Facebook)
 
     class Meta:
         ordering = ["sort_order", "name"]

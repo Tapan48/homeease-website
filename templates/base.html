@@ -1,12 +1,28 @@
-{% load static site_tags %}<!doctype html>
+{% load static site_tags seo_tags %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{{ site.business_name }} · {{ site.tagline }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ site.business_name }} designs and builds practical home products in India.{% endblock %}">
+  {% capture page_title %}{% block title %}{{ site.business_name }} · {{ site.tagline }}{% endblock %}{% endcapture %}
+  {% capture page_description %}{% block meta_description %}{{ site.business_name }} designs and builds practical home products in India.{% endblock %}{% endcapture %}
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_description }}">
+  {% block robots %}{% endblock %}
+  {% canonical_url as canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ site.business_name }}">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% block og_image %}{% if site.share_image %}{% og_image_tags site.share_og site.share_image_alt %}{% endif %}{% endblock %}
   <meta name="theme-color" content="#0b5f59">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% organization_jsonld %}
+  {% block structured_data %}{% endblock %}
 </head>
 <body class="flex min-h-screen flex-col bg-white text-ink antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Skip to content</a>

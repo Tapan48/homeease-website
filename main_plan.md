@@ -191,3 +191,4 @@ The final look depends on real photos and copy from Part A. Placeholder content 
 - [Phase 1: Content models and admin](plan/plan_1_content_models.md) (done)
 - [Phase 2: Public pages](plan/plan_2_public_pages.md) (done)
 - [Phase 3: Enquiry form](plan/plan_3_enquiry_form.md) (done)
+- [Phase 4: SEO and performance](plan/plan_4_seo.md) (done)

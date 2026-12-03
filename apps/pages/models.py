@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 
-from common.images import CARD_WIDTH, LARGE_WIDTH, webp
+from common.images import CARD_WIDTH, LARGE_WIDTH, og_image, webp
 from common.validators import MAX_IMAGE_MB, MaxFileSizeValidator
 
 
@@ -47,6 +47,22 @@ class SiteSettings(models.Model):
     facebook_url = models.URLField("Facebook page", blank=True)
     instagram_url = models.URLField("Instagram page", blank=True)
     youtube_url = models.URLField("YouTube channel", blank=True)
+    share_image = models.ImageField(
+        "Image shown when the website is shared",
+        upload_to="site/",
+        blank=True,
+        validators=[MaxFileSizeValidator(MAX_IMAGE_MB)],
+        help_text="Shown in WhatsApp/Facebook link previews for pages without their own photo. "
+        "A wide photo works best; it is cropped to 1200×630.",
+    )
+    share_image_alt = models.CharField(
+        "Share image description",
+        max_length=150,
+        blank=True,
+        help_text="Describe the image, e.g. 'HOMEEASE products in a home kitchen'.",
+    )
+
+    share_og = og_image("share_image")
 
     class Meta:
         verbose_name = "site settings"
@@ -58,6 +74,10 @@ class SiteSettings(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.share_image and not self.share_image_alt.strip():
+            raise ValidationError({"share_image_alt": "Please describe the share image."})
 
     @classmethod
     def load(cls):
