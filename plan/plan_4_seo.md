@@ -47,3 +47,14 @@
   - noindex on the thank-you page
 - Lighthouse 13.6 (mobile) against the **production image** scores at least 90 for Performance, Accessibility and SEO on the home, product and contact pages.
 - Coverage stays at 90% or more, and lint is clean.
+
+## Result
+Lighthouse 13.6 (mobile) against the production image, with placeholder content:
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Home | 100 (96 on a first, cold run) | 100 | 100 | 100 |
+| Product | 100 | 100 | 100 | 100 |
+| Contact | 100 | 100 | 100 | 100 |
+
+Re-run it once real photos are uploaded. Large photos are the most likely thing to lower Performance.
