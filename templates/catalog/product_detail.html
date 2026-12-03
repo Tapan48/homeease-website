@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% load site_tags enquiry_tags %}
+{% load site_tags enquiry_tags seo_tags %}
 
 {% block title %}{{ product.display_title }} · {{ site.business_name }}{% endblock %}
 {% block meta_description %}{% firstof product.seo_description product.summary|truncatechars:160 product.tagline %}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% if product.hero_image %}{% og_image_tags product.hero_og product.hero_image_alt %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block structured_data %}{% product_jsonld product %}{% endblock %}
 
 {% block content %}
 {% whatsapp_href product.name as wa_link %}

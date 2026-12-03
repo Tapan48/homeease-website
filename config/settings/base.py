@@ -27,11 +27,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "imagekit",
     "django_ratelimit",
     "apps.pages",
     "apps.catalog",
     "apps.enquiries",
+    "apps.seo",
 ]
 
 MIDDLEWARE = [
