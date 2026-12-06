@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Products · {{ site.business_name }}{% endblock %}
-{% block meta_description %}Home products designed and built by {{ site.business_name }}.{% endblock %}
+{% block title %}{% if current_category %}{{ current_category.name }} products{% else %}Products{% endif %} · {{ site.business_name }}{% endblock %}
+{% block meta_description %}Home products designed and built by {{ site.business_name }}{% if current_category %}: {{ current_category.name|lower }}{% endif %}.{% endblock %}
 
 {% block content %}
 {% include "includes/page_header.html" with title="Our products" intro="Practical products for the home, designed and built by us." %}
 
-<div class="page-container py-12">
+<div class="page-container py-10">
+  {% include "includes/filter_tabs.html" with tabs=tabs label="Product categories" %}
   {% if products %}
   <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {% for product in products %}{% include "includes/product_card.html" %}{% endfor %}

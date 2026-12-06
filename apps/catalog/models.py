@@ -41,12 +41,40 @@ def validate_youtube_url(url):
 image_validators = [MaxFileSizeValidator(MAX_IMAGE_MB)]
 
 
+class ProductCategory(models.Model):
+    """A group on the Products page, e.g. Kitchen or Water."""
+
+    name = models.CharField(max_length=60, unique=True)
+    slug = models.SlugField(
+        max_length=70,
+        unique=True,
+        help_text="Used in the web address, e.g. kitchen. Filled in from the name.",
+    )
+    sort_order = models.PositiveIntegerField("Order", default=0)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        verbose_name = "product category"
+        verbose_name_plural = "product categories"
+
+    def __str__(self):
+        return self.name
+
+
 class Product(TimeStampedModel):
     name = models.CharField(max_length=100)
     slug = models.SlugField(
         max_length=120,
         unique=True,
         help_text="The product's web address, e.g. eco-anant-vastra. Filled in from the name.",
+    )
+    category = models.ForeignKey(
+        ProductCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="products",
+        help_text="Groups the product on the Products page.",
     )
     tagline = models.CharField(
         max_length=150, blank=True, help_text="One short line under the name."

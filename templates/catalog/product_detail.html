@@ -18,6 +18,7 @@
     </nav>
     <div class="grid items-center gap-10 lg:grid-cols-2">
       <div class="space-y-4 {% if product.hero_image %}lg:order-2{% endif %}">
+        {% if product.category %}<a href="{% url 'catalog:list' %}?category={{ product.category.slug }}" class="eyebrow hover:text-brand-900">{{ product.category.name }}</a>{% endif %}
         <h1 class="text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{{ product.name }}</h1>
         {% if product.tagline %}<p class="text-lg font-semibold text-brand-700">{{ product.tagline }}</p>{% endif %}
         {% if product.summary %}<p class="max-w-prose text-lg text-slate-600">{{ product.summary }}</p>{% endif %}

@@ -110,6 +110,8 @@ def product_jsonld(context, product):
         "url": url,
         "brand": {"@type": "Brand", "name": site.business_name if site else "HOMEEASE"},
     }
+    if product.category_id:
+        item["category"] = product.category.name
     description = product.seo_description or product.summary or product.tagline
     if description:
         item["description"] = description

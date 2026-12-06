@@ -125,6 +125,7 @@ Real content is what makes the site convincing, so start this first.
   - **SSM:** server login and deploys. The security group opens only ports 80 and 443, with **no SSH**.
   - **CloudWatch + Budgets:** an alarm if the server goes down, and a bill alert.
 - **DNS:** the domain seller's free DNS: an A record for `homeease.in`/`www` pointing at the Elastic IP, plus Zoho MX/SPF/DKIM. Caddy issues the HTTPS certificates for free.
+- **First deploy:** run `migrate`, then `load_catalog` to add the 6 categories and 19 products as drafts. The owner then writes each product's text, uploads photos and publishes. Never run `seed_demo` on the live site.
 - **Deploy flow:** push to `main` → GitHub Actions (ruff + pytest) → build image → ECR → SSM command on EC2: pull, migrate, restart.
 - **Reuse:** adapt `../ticket_booking_api/deploy/` (`caddy/`, `compose.sh`, `release.sh`, `backup.sh` → uploads to S3) and `../ticket_booking_api/.github/workflows/ci.yml`. Their SSH steps become SSM.
 - **Security basics:** MFA on the AWS root account, and a separate admin user for daily work.

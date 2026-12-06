@@ -1,29 +1,33 @@
 import pytest
 from django.core.management import CommandError, call_command
 
+from apps.catalog.catalog_data import FEATURED_SLUGS, PRODUCTS
 from apps.catalog.models import Product
 from apps.pages.models import PageSection, SiteSettings
 
 pytestmark = pytest.mark.django_db
 
 
-def test_seed_creates_three_placeholder_products(settings):
+def test_seed_publishes_the_whole_catalog_with_placeholders(settings):
     settings.DEBUG = True
 
     call_command("seed_demo")
 
     products = list(Product.objects.all())
-    assert [p.slug for p in products] == [
+    assert len(products) == len(PRODUCTS) == 19
+    assert [p.slug for p in products[:3]] == [
         "eco-anant-vastra",
         "eco-dish-mate",
         "smart-water-systems",
     ]
     for product in products:
         assert product.is_published
+        assert product.category is not None
         assert product.summary.startswith("[Placeholder]")
         assert product.features.count() == 3
-        assert product.specs.count() == 3
         assert {s.value for s in product.specs.all()} == {"To be confirmed"}
+    featured = set(Product.objects.filter(is_featured=True).values_list("slug", flat=True))
+    assert featured == FEATURED_SLUGS
     assert SiteSettings.objects.count() == 1
 
 
@@ -34,9 +38,22 @@ def test_seed_is_idempotent_and_keeps_admin_edits(settings):
 
     call_command("seed_demo")
 
-    assert Product.objects.count() == 3
+    assert Product.objects.count() == 19
     assert Product.objects.get(slug="eco-dish-mate").tagline == "Edited in admin"
     assert Product.objects.get(slug="eco-dish-mate").features.count() == 3
+
+
+def test_seed_leaves_products_with_real_content_alone(settings):
+    settings.DEBUG = True
+    call_command("load_catalog")
+    Product.objects.filter(slug="floor-cleaner").update(summary="Real text from the owner.")
+
+    call_command("seed_demo")
+
+    floor = Product.objects.get(slug="floor-cleaner")
+    assert floor.summary == "Real text from the owner."
+    assert not floor.is_published
+    assert not floor.features.exists()
 
 
 def test_seed_refuses_when_debug_is_off(settings):
@@ -53,7 +70,7 @@ def test_seed_runs_with_allow_production(settings):
 
     call_command("seed_demo", allow_production=True)
 
-    assert Product.objects.count() == 3
+    assert Product.objects.filter(is_published=True).count() == 19
 
 
 def test_seed_adds_placeholder_sections_and_home_text_once(settings):
