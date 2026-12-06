@@ -1,9 +1,10 @@
 from django.contrib import admin
+from django.db.models import Count
 from unfold.admin import TabularInline
 
 from common.admin import BaseModelAdmin, thumbnail
 
-from .models import Product, ProductFeature, ProductImage, ProductSpec
+from .models import Product, ProductCategory, ProductFeature, ProductImage, ProductSpec
 
 
 class SortableInline(TabularInline):
@@ -34,19 +35,37 @@ class ProductSpecInline(SortableInline):
     fields = ["label", "value", "sort_order"]
 
 
+@admin.register(ProductCategory)
+class ProductCategoryAdmin(BaseModelAdmin):
+    list_display = ["name", "product_count"]
+    search_fields = ["name"]
+    prepopulated_fields = {"slug": ["name"]}
+    ordering_field = "sort_order"  # drag rows in the list to reorder
+    hide_ordering_field = True
+    fields = ["name", "slug", "sort_order"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(product_total=Count("products"))
+
+    @admin.display(description="Products", ordering="product_total")
+    def product_count(self, obj):
+        return obj.product_total
+
+
 @admin.register(Product)
 class ProductAdmin(BaseModelAdmin):
-    list_display = ["preview", "name", "is_published", "is_featured", "updated_at"]
+    list_display = ["preview", "name", "category", "is_published", "is_featured", "updated_at"]
     list_display_links = ["preview", "name"]
     list_editable = ["is_published", "is_featured"]
-    list_filter = ["is_published", "is_featured"]
+    list_filter = ["category", "is_published", "is_featured"]
+    list_select_related = ["category"]
     search_fields = ["name", "tagline", "summary"]
     prepopulated_fields = {"slug": ["name"]}
     ordering_field = "sort_order"  # drag rows in the list to reorder
     hide_ordering_field = True
     inlines = [ProductImageInline, ProductFeatureInline, ProductSpecInline]
     fieldsets = [
-        (None, {"fields": ["name", "slug", "tagline", "summary"]}),
+        (None, {"fields": ["name", "slug", "category", "tagline", "summary"]}),
         ("Product story", {"fields": ["problem", "solution", "how_it_works"]}),
         (
             "Photo, video and brochure",

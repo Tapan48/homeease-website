@@ -59,6 +59,7 @@ def test_sidebar_links_to_every_section(admin_client_logged_in):
 
     for name in [
         "catalog_product",
+        "catalog_productcategory",
         "pages_galleryitem",
         "pages_testimonial",
         "pages_pagesection",
