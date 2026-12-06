@@ -2,28 +2,12 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from apps.catalog.catalog_data import FEATURED_SLUGS, PRODUCTS
+from apps.catalog.loader import load_catalog
 from apps.catalog.models import Product
 from apps.pages.models import PageSection, SiteSettings
 
 PLACEHOLDER = "[Placeholder]"
-
-PRODUCTS = [
-    {
-        "name": "Eco Anant Vastra",
-        "slug": "eco-anant-vastra",
-        "tagline": "Clothes washing system",
-    },
-    {
-        "name": "Eco Dish Mate",
-        "slug": "eco-dish-mate",
-        "tagline": "Dishwashing system",
-    },
-    {
-        "name": "Smart Water Systems",
-        "slug": "smart-water-systems",
-        "tagline": "Water management for homes",
-    },
-]
 
 # Placeholder headings per page. Real wording comes from the owner via the admin.
 SECTIONS = {
@@ -42,8 +26,9 @@ SPEC_LABELS = ["Power supply", "Dimensions", "Warranty"]
 
 class Command(BaseCommand):
     help = (
-        "Create the three HOMEEASE products with placeholder text so pages render during "
-        "development. Safe to re-run: existing products are never changed."
+        "Development only: load the HOMEEASE catalog, then fill untouched products with "
+        "placeholder text and publish them so pages render. Safe to re-run: products that "
+        "already have text, features or specs are never changed."
     )
 
     def add_arguments(self, parser):
@@ -78,25 +63,23 @@ class Command(BaseCommand):
                     text=f"{PLACEHOLDER} Write a few sentences about this.",
                     sort_order=i,
                 )
-        created = 0
-        for order, data in enumerate(PRODUCTS, start=1):
-            product, is_new = Product.objects.get_or_create(
-                slug=data["slug"],
-                defaults={
-                    "name": data["name"],
-                    "tagline": data["tagline"],
-                    "summary": f"{PLACEHOLDER} Two or three sentences about {data['name']}.",
-                    "problem": f"{PLACEHOLDER} What problem does {data['name']} solve?",
-                    "solution": f"{PLACEHOLDER} How does {data['name']} solve it?",
-                    "how_it_works": f"{PLACEHOLDER} How does {data['name']} work, step by step?",
-                    "is_published": True,
-                    "is_featured": True,
-                    "sort_order": order,
-                },
+        load_catalog()
+        filled = 0
+        for product in Product.objects.filter(slug__in=[p["slug"] for p in PRODUCTS]):
+            untouched = (
+                not product.summary and not product.features.exists() and not product.specs.exists()
             )
-            if not is_new:
+            if not untouched:
                 continue
-            created += 1
+            filled += 1
+            name = product.name
+            product.summary = f"{PLACEHOLDER} Two or three sentences about {name}."
+            product.problem = f"{PLACEHOLDER} What problem does {name} solve?"
+            product.solution = f"{PLACEHOLDER} How does {name} solve it?"
+            product.how_it_works = f"{PLACEHOLDER} How does {name} work, step by step?"
+            product.is_published = True
+            product.is_featured = product.slug in FEATURED_SLUGS
+            product.save()
             for i, title in enumerate(FEATURES):
                 product.features.create(
                     title=f"{PLACEHOLDER} {title}", text="Describe this feature.", sort_order=i
@@ -106,7 +89,7 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Seed complete: {created} product(s) created, "
-                f"{len(PRODUCTS) - created} already existed."
+                f"Seed complete: {filled} product(s) filled with placeholder text and published, "
+                f"{len(PRODUCTS) - filled} left as they were."
             )
         )
