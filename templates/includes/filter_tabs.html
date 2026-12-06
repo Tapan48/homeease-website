@@ -1,0 +1,9 @@
+{% if tabs|length > 2 %}
+<nav aria-label="{{ label }}" class="-mx-4 mb-8 overflow-x-auto px-4">
+  <ul class="flex gap-2 whitespace-nowrap">
+    {% for tab in tabs %}
+    <li><a href="{{ tab.url }}" class="inline-block rounded-full px-4 py-2 text-sm font-medium {% if tab.active %}bg-brand-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}

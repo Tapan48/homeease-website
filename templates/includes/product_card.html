@@ -7,6 +7,7 @@
     <div class="flex aspect-[4/3] w-full items-center justify-center bg-brand-50 text-center text-lg font-bold text-brand-800" aria-hidden="true">{{ product.name }}</div>
     {% endif %}
     <div class="flex flex-1 flex-col gap-2 p-5">
+      {% if product.category %}<p class="eyebrow">{{ product.category.name }}</p>{% endif %}
       <h3 class="text-lg font-bold text-ink">{{ product.name }}</h3>
       {% if product.tagline %}<p class="text-sm font-medium text-brand-700">{{ product.tagline }}</p>{% endif %}
       {% if product.summary %}<p class="text-sm text-slate-600">{{ product.summary|truncatewords:28 }}</p>{% endif %}
